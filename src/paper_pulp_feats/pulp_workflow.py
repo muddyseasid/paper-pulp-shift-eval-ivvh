@@ -24,6 +24,8 @@ from paper_pulp_feats.scanner_outage_mux.service import (
     ScannerOutageMuxService,
 )
 from paper_pulp_feats.sheet_drift_eval.service import SheetDriftEvalService
+from paper_pulp_feats.shift_report.service import ShiftBreakReportService
+from paper_pulp_feats.shift_report.pairing import ShiftReleasePolicy
 from paper_pulp_feats.wire_welford_stat.service import WireWelfordStatService
 
 
@@ -76,6 +78,11 @@ class PulpFeatureWorkspace:
             audit_service=self.audit_service,
         )
         self.drift_service = SheetDriftEvalService()
+        self.shift_report_service = ShiftBreakReportService(
+            self.db,
+            audit_service=self.audit_service,
+            export_dir=self.export_dir,
+        )
 
         seed_contract = _load_json(self.contract_path)
         self.baselines_seed: list[dict[str, Any]] = list(_load_json(self.baseline_path).get("baselines", []))
@@ -208,6 +215,116 @@ class PulpFeatureWorkspace:
             psi_alert_threshold=thresh,
         )
         return report.to_dict()
+
+    # ----------------------------------------------------------- shift reports
+    @staticmethod
+    def _release_policy(policy: Any) -> ShiftReleasePolicy | None:
+        if policy is None or isinstance(policy, ShiftReleasePolicy):
+            return policy
+        if isinstance(policy, Mapping):
+            return ShiftReleasePolicy.from_dict(policy)
+        raise ValueError("release_policy must be an object")
+
+    def compute_shift_report(
+        self,
+        *,
+        shift_id: str,
+        predictions: Sequence[Mapping[str, Any]],
+        inspections: Sequence[Mapping[str, Any]],
+        shift_date: str | None = None,
+        machine_id: str | None = None,
+        prob_threshold: float = 0.5,
+        release_policy: Mapping[str, Any] | ShiftReleasePolicy | None = None,
+        actor: str = "shift_report_operator",
+    ) -> dict[str, Any]:
+        """Pair same-shift/same-reel data, gate early conclusions, stage version."""
+        record = self.shift_report_service.compute_shift_report(
+            shift_id=shift_id,
+            predictions=predictions,
+            inspections=inspections,
+            shift_date=shift_date,
+            machine_id=machine_id,
+            prob_threshold=prob_threshold,
+            policy=self._release_policy(release_policy),
+            actor=actor,
+        )
+        return record.to_dict()
+
+    def audit_shift_report(
+        self,
+        *,
+        shift_key: str,
+        version: int,
+        actor: str = "shift_report_auditor",
+    ) -> dict[str, Any]:
+        """Append a staged shift report version to the SHA-256 audit chain."""
+        record = self.shift_report_service.audit_shift_report(
+            shift_key=shift_key, version=version, actor=actor
+        )
+        return record.to_dict()
+
+    def publish_shift_report(
+        self,
+        *,
+        shift_key: str,
+        version: int,
+        actor: str = "shift_lead",
+        expected_published_version: int | None = None,
+    ) -> dict[str, Any]:
+        """Publish an audited shift report version; failure keeps the previous."""
+        result = self.shift_report_service.publish_shift_report(
+            shift_key=shift_key,
+            version=version,
+            actor=actor,
+            expected_published_version=expected_published_version,
+        )
+        return result.to_dict()
+
+    def issue_shift_report(
+        self,
+        *,
+        shift_id: str,
+        predictions: Sequence[Mapping[str, Any]],
+        inspections: Sequence[Mapping[str, Any]],
+        shift_date: str | None = None,
+        machine_id: str | None = None,
+        prob_threshold: float = 0.5,
+        release_policy: Mapping[str, Any] | ShiftReleasePolicy | None = None,
+        actor: str = "shift_lead",
+        expected_published_version: int | None = None,
+    ) -> dict[str, Any]:
+        """Run compute -> audit -> publish for one shift in a single call."""
+        result = self.shift_report_service.issue_shift_report(
+            shift_id=shift_id,
+            predictions=predictions,
+            inspections=inspections,
+            shift_date=shift_date,
+            machine_id=machine_id,
+            prob_threshold=prob_threshold,
+            policy=self._release_policy(release_policy),
+            actor=actor,
+            expected_published_version=expected_published_version,
+        )
+        return result.to_dict()
+
+    def shift_report_state(
+        self,
+        *,
+        shift_key: str | None = None,
+        shift_id: str | None = None,
+        shift_date: str | None = None,
+        machine_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Return the active published shift report and version history."""
+        if not shift_key:
+            if not shift_id:
+                raise ValueError("shift_key or shift_id is required")
+            from paper_pulp_feats.shift_report.pairing import build_shift_key
+
+            shift_key = build_shift_key(
+                machine_id=machine_id, shift_id=shift_id, shift_date=shift_date
+            )
+        return self.shift_report_service.get_state(shift_key)
 
     def audit_chain_snapshot(self, export_path: str | Path | None = None) -> dict[str, Any]:
         """Verify SHA-256 audit hash chain and optionally export JSON atomically."""

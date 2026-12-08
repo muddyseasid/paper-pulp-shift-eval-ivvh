@@ -7,11 +7,12 @@ import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from paper_pulp_feats.grammage_schema_bridge.dag_compiler import FeatureGraphCycleError
 from paper_pulp_feats.paper_feat_vault.vault_store import StaleVersionError, VersionNotFoundError
 from paper_pulp_feats.pulp_workflow import PulpFeatureWorkspace
+from paper_pulp_feats.shift_report.errors import ShiftReportError
 
 ROUTE_MANIFEST: list[dict[str, str]] = [
     {"method": "GET", "path": "/healthz", "summary": "Service liveness and active contract version"},
@@ -23,6 +24,11 @@ ROUTE_MANIFEST: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/contract/publish", "summary": "Optimistic-locked contract publish and cache invalidation"},
     {"method": "POST", "path": "/api/contract/rollback", "summary": "Optimistic-locked contract rollback and cache invalidation"},
     {"method": "POST", "path": "/api/eval/drift", "summary": "Offline PSI drift and precision/recall bucket evaluation"},
+    {"method": "POST", "path": "/api/shift-report/compute", "summary": "Pair same-shift same-reel predictions/inspections and stage gated shift report version"},
+    {"method": "POST", "path": "/api/shift-report/audit", "summary": "Append a shift report version to the SHA-256 audit chain"},
+    {"method": "POST", "path": "/api/shift-report/publish", "summary": "Publish an audited shift report version; failure keeps previous version"},
+    {"method": "POST", "path": "/api/shift-report/issue", "summary": "Compute, audit, and publish a shift report in one call"},
+    {"method": "GET", "path": "/api/shift-report/state", "summary": "Published shift report pointer and version history"},
     {"method": "GET", "path": "/api/audit/chain", "summary": "Verify and inspect SHA-256 audit hash chain"},
 ]
 
@@ -105,9 +111,30 @@ class PulpRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, self.workspace.audit_chain_snapshot())
                 return
 
+            if path == "/api/shift-report/state":
+                query = parse_qs(urlparse(self.path).query)
+                shift_key = (query.get("shift_key") or [None])[0]
+                shift_id = (query.get("shift_id") or [None])[0]
+                if not shift_key and not shift_id:
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST,
+                        "MISSING_SHIFT_KEY",
+                        "'shift_key' or 'shift_id' query parameter is required",
+                    )
+                state = self.workspace.shift_report_state(
+                    shift_key=shift_key,
+                    shift_id=shift_id,
+                    shift_date=(query.get("shift_date") or [None])[0],
+                    machine_id=(query.get("machine_id") or [None])[0],
+                )
+                self._send_json(HTTPStatus.OK, state)
+                return
+
             raise PulpHttpError(HTTPStatus.BAD_REQUEST, "UNKNOWN_ROUTE", f"Unsupported GET route: {path}")
         except PulpHttpError as exc:
             self._send_json(exc.status, {"error": exc.message, "code": exc.code, **exc.extra})
+        except ShiftReportError as exc:
+            self._send_json(exc.status_code, exc.to_error_body())
         except Exception as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "code": "REQUEST_ERROR"})
 
@@ -225,6 +252,105 @@ class PulpRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, res)
                 return
 
+            if path in (
+                "/api/shift-report/compute",
+                "/api/shift-report/issue",
+            ):
+                shift_id = body.get("shift_id")
+                predictions = body.get("predictions")
+                inspections = body.get("inspections", [])
+                if not isinstance(shift_id, str) or not shift_id.strip():
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "MISSING_SHIFT_ID", "'shift_id' is required"
+                    )
+                if not isinstance(predictions, list):
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "INVALID_PREDICTIONS", "'predictions' must be a list"
+                    )
+                if not isinstance(inspections, list):
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "INVALID_INSPECTIONS", "'inspections' must be a list"
+                    )
+                prob_thresh = float(body.get("prob_threshold", 0.5))
+                policy = body.get("release_policy")
+                if policy is not None and not isinstance(policy, dict):
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "INVALID_RELEASE_POLICY", "'release_policy' must be an object"
+                    )
+                actor = str(body.get("actor", "api_shift_lead"))
+                common = dict(
+                    shift_id=shift_id,
+                    predictions=predictions,
+                    inspections=inspections,
+                    shift_date=body.get("shift_date"),
+                    machine_id=body.get("machine_id"),
+                    prob_threshold=prob_thresh,
+                    release_policy=policy,
+                    actor=actor,
+                )
+                if path == "/api/shift-report/compute":
+                    res = self.workspace.compute_shift_report(**common)
+                else:
+                    expected_ptr = body.get("expected_published_version")
+                    if expected_ptr is not None and not isinstance(expected_ptr, int):
+                        raise PulpHttpError(
+                            HTTPStatus.BAD_REQUEST,
+                            "INVALID_EXPECTED_POINTER",
+                            "'expected_published_version' must be an integer",
+                        )
+                    res = self.workspace.issue_shift_report(
+                        **common,
+                        expected_published_version=expected_ptr,
+                    )
+                self._send_json(HTTPStatus.OK, res)
+                return
+
+            if path == "/api/shift-report/audit":
+                shift_key = body.get("shift_key")
+                version = body.get("version")
+                if not isinstance(shift_key, str) or not shift_key.strip():
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "MISSING_SHIFT_KEY", "'shift_key' is required"
+                    )
+                if not isinstance(version, int):
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "INVALID_VERSION", "'version' integer required"
+                    )
+                res = self.workspace.audit_shift_report(
+                    shift_key=shift_key,
+                    version=version,
+                    actor=str(body.get("actor", "api_shift_auditor")),
+                )
+                self._send_json(HTTPStatus.OK, res)
+                return
+
+            if path == "/api/shift-report/publish":
+                shift_key = body.get("shift_key")
+                version = body.get("version")
+                if not isinstance(shift_key, str) or not shift_key.strip():
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "MISSING_SHIFT_KEY", "'shift_key' is required"
+                    )
+                if not isinstance(version, int):
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST, "INVALID_VERSION", "'version' integer required"
+                    )
+                expected_ptr = body.get("expected_published_version")
+                if expected_ptr is not None and not isinstance(expected_ptr, int):
+                    raise PulpHttpError(
+                        HTTPStatus.BAD_REQUEST,
+                        "INVALID_EXPECTED_POINTER",
+                        "'expected_published_version' must be an integer",
+                    )
+                res = self.workspace.publish_shift_report(
+                    shift_key=shift_key,
+                    version=version,
+                    actor=str(body.get("actor", "api_shift_lead")),
+                    expected_published_version=expected_ptr,
+                )
+                self._send_json(HTTPStatus.OK, res)
+                return
+
             raise PulpHttpError(HTTPStatus.BAD_REQUEST, "UNKNOWN_ROUTE", f"Unsupported POST route: {path}")
 
         except PulpHttpError as exc:
@@ -246,6 +372,8 @@ class PulpRequestHandler(BaseHTTPRequestHandler):
             )
         except VersionNotFoundError as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "code": "VERSION_NOT_FOUND"})
+        except ShiftReportError as exc:
+            self._send_json(exc.status_code, exc.to_error_body())
         except (ValueError, TypeError, KeyError) as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "code": "INVALID_REQUEST"})
 

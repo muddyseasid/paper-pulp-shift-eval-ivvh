@@ -14,6 +14,7 @@
 - `src/paper_pulp_feats/paper_feat_vault/`：SQLite WAL `BEGIN IMMEDIATE` 乐观锁版本库与下游缓存失效广播
 - `src/paper_pulp_feats/mill_feat_audit/`：SHA-256 哈希链审计台账与原子 JSON 导出（含不可写路径降级）
 - `src/paper_pulp_feats/sheet_drift_eval/`：断纸预警特征 PSI 漂移与 Precision/Recall/PR-AUC 评估
+- `src/paper_pulp_feats/shift_report/`：班次断纸报告——同班同卷预测/回检严格配对、缺回检单列不计无断纸、先发结论闸门（Wilson 区间与覆盖度）、内容寻址幂等版本、审计前置发布与发布失败保留上一版
 - `configs/`：特征契约与班组纸种基线种子配置
 - `sample_data/`：脱敏实采浆料传感器流、扫描架断连与漂移评估样例
 - `docs/`：`DESIGN.md` 与 `SPEC.md`
@@ -34,6 +35,10 @@ PYTHONPATH=src python3 -m paper_pulp_feats.cli degraded
 PYTHONPATH=src python3 -m paper_pulp_feats.cli extract --input sample_data/pulp_sensor_stream.json --decision-ts 2026-11-18T08:30:00Z
 PYTHONPATH=src python3 -m paper_pulp_feats.cli contract state
 PYTHONPATH=src python3 -m paper_pulp_feats.cli probe --input sample_data/sheet_drift_eval.json
+PYTHONPATH=src python3 -m paper_pulp_feats.cli shift-report --phase handover --input sample_data/shift_break_report.json
+PYTHONPATH=src python3 -m paper_pulp_feats.cli shift-report --phase final --input sample_data/shift_break_report.json
+# 完整两阶段生命周期演示（含发布失败保留上一版）：
+PYTHONPATH=src python3 scripts/shift_report_demo.py
 ```
 
 ### 3. 启动 HTTP 服务与 Docker Compose
@@ -58,4 +63,9 @@ curl -s http://127.0.0.1:19619/healthz
 | `POST` | `/api/contract/publish` | 乐观锁发布新契约版本并广播失效下游缓存 |
 | `POST` | `/api/contract/rollback` | 乐观锁回滚至历史版本并广播失效下游缓存 |
 | `POST` | `/api/eval/drift` | 计算特征 PSI 漂移与断纸预警 Precision/Recall/PR-AUC |
+| `POST` | `/api/shift-report/compute` | 同班同卷配对、先发闸门评估并暂存内容寻址报告版本（重试不增版） |
+| `POST` | `/api/shift-report/audit` | 报告版本写入 SHA-256 审计哈希链（审计前置） |
+| `POST` | `/api/shift-report/publish` | 发布已审计报告版本；发布失败保留上一版指针 |
+| `POST` | `/api/shift-report/issue` | 一次调用完成 compute → audit → publish |
+| `GET` | `/api/shift-report/state` | 查询班次当前生效发布版本与全部版本历史 |
 | `GET` | `/api/audit/chain` | 校验证明 SHA-256 审计哈希链并返回记录摘要 |

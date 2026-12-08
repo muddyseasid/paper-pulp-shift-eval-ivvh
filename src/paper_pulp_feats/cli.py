@@ -10,6 +10,7 @@ from typing import Any, Sequence
 
 from paper_pulp_feats.paper_feat_vault.vault_store import StaleVersionError, VersionNotFoundError
 from paper_pulp_feats.pulp_workflow import PulpFeatureWorkspace, default_project_root
+from paper_pulp_feats.shift_report.errors import ShiftReportError
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -60,6 +61,32 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     probe_p.add_argument("--prob-threshold", type=float, default=0.5)
     probe_p.add_argument("--psi-threshold", type=float, default=0.25)
+
+    sr_p = sub.add_parser(
+        "shift-report",
+        help="Build the shift paper-break report with same-shift/same-reel pairing and release gates",
+    )
+    sr_p.add_argument(
+        "--input",
+        default=str(default_project_root() / "sample_data" / "shift_break_report.json"),
+        help="Path to shift report JSON (predictions + inspections; optional late_inspections)",
+    )
+    sr_p.add_argument(
+        "--phase",
+        choices=["handover", "final"],
+        default="handover",
+        help="handover uses 'inspections'; final appends 'late_inspections'",
+    )
+    sr_p.add_argument("--shift-id", help="Override doc shift_id")
+    sr_p.add_argument("--shift-date", help="Override doc shift_date")
+    sr_p.add_argument("--machine-id", help="Override doc machine_id")
+    sr_p.add_argument("--prob-threshold", type=float, default=None)
+    sr_p.add_argument("--actor", default="cli_shift_lead")
+    sr_p.add_argument(
+        "--no-publish",
+        action="store_true",
+        help="Only compute and audit the version; do not advance the published pointer",
+    )
 
     return parser
 
@@ -137,7 +164,42 @@ def main(argv: Sequence[str] | None = None) -> int:
             _print_json(res)
             return 0
 
-    except (ValueError, KeyError, FileNotFoundError, StaleVersionError, VersionNotFoundError) as exc:
+        if args.command == "shift-report":
+            doc = json.loads(Path(args.input).read_text(encoding="utf-8"))
+            inspections = list(doc.get("inspections", []))
+            if args.phase == "final":
+                inspections = inspections + list(doc.get("late_inspections", []))
+            shift_id = args.shift_id or doc.get("shift_id")
+            if not shift_id:
+                raise ValueError("shift_id must be provided in the input JSON or via --shift-id")
+            prob_threshold = (
+                args.prob_threshold
+                if args.prob_threshold is not None
+                else float(doc.get("prob_threshold", 0.5))
+            )
+            common = dict(
+                shift_id=shift_id,
+                predictions=doc.get("predictions", []),
+                inspections=inspections,
+                shift_date=args.shift_date or doc.get("shift_date"),
+                machine_id=args.machine_id or doc.get("machine_id"),
+                prob_threshold=prob_threshold,
+                release_policy=doc.get("release_policy"),
+                actor=args.actor,
+            )
+            if args.no_publish:
+                computed = ws.compute_shift_report(**common)
+                audited = ws.audit_shift_report(
+                    shift_key=computed["shift_key"],
+                    version=computed["version"],
+                    actor=args.actor,
+                )
+                _print_json({"compute": computed, "audit": audited})
+            else:
+                _print_json(ws.issue_shift_report(**common))
+            return 0
+
+    except (ValueError, KeyError, FileNotFoundError, StaleVersionError, VersionNotFoundError, ShiftReportError) as exc:
         _print_json({"error": str(exc), "error_type": type(exc).__name__})
         return 1
 

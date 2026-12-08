@@ -1,0 +1,53 @@
+{
+  "description": "班次断纸报告演示场景：PM-03 / SHIFT_A / 2026-12-08，预警阈值 prob_threshold=0.5。交班时只有 inspections 中的 9 卷回检返回；late_inspections 为晚到回检（含 3 卷低概率断纸漏报与 1 条无预测的孤立回检）。",
+  "machine_id": "PM-03",
+  "shift_id": "SHIFT_A",
+  "shift_date": "2026-12-08",
+  "prob_threshold": 0.5,
+  "release_policy": {
+    "min_paired_reels": 8,
+    "min_verified_breaks": 3,
+    "min_coverage_for_interim": 0.6,
+    "min_wilson_lower_recall_interim": 0.0,
+    "allow_interim_threshold_basis": false,
+    "wilson_confidence": 0.95,
+    "target_recall_hint": 0.9,
+    "target_precision_hint": 0.6,
+    "near_threshold_band": 0.15
+  },
+  "predictions": [
+    {"reel_id": "PM03-A-20261208-01", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.93, "predicted_at": "2026-12-08T15:42:00Z"},
+    {"reel_id": "PM03-A-20261208-02", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.88, "predicted_at": "2026-12-08T15:05:00Z"},
+    {"reel_id": "PM03-A-20261208-03", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.11, "predicted_at": "2026-12-08T14:58:00Z"},
+    {"reel_id": "PM03-A-20261208-04", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "pred_prob": 0.72, "predicted_at": "2026-12-08T14:20:00Z"},
+    {"reel_id": "PM03-A-20261208-05", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "pred_prob": 0.12, "predicted_at": "2026-12-08T13:50:00Z"},
+    {"reel_id": "PM03-A-20261208-06", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "pred_prob": 0.08, "predicted_at": "2026-12-08T13:12:00Z"},
+    {"reel_id": "PM03-A-20261208-07", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "pred_prob": 0.31, "predicted_at": "2026-12-08T12:40:00Z"},
+    {"reel_id": "PM03-A-20261208-08", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.55, "predicted_at": "2026-12-08T12:05:00Z"},
+    {"reel_id": "PM03-A-20261208-09", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.18, "predicted_at": "2026-12-08T11:30:00Z"},
+    {"reel_id": "PM03-A-20261208-10", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.09, "predicted_at": "2026-12-08T11:02:00Z"},
+    {"reel_id": "PM03-A-20261208-11", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "pred_prob": 0.14, "predicted_at": "2026-12-08T10:25:00Z"},
+    {"reel_id": "PM03-A-20261208-12", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.47, "predicted_at": "2026-12-08T09:50:00Z"},
+    {"reel_id": "PM03-A-20261208-13", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "pred_prob": 0.20, "predicted_at": "2026-12-08T09:15:00Z"},
+    {"reel_id": "PM03-A-20261208-14", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "pred_prob": 0.63, "predicted_at": "2026-12-08T08:40:00Z"}
+  ],
+  "inspections": [
+    {"reel_id": "PM03-A-20261208-01", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 1, "inspection_result": "BREAK_CONFIRMED", "inspected_at": "2026-12-08T16:05:00Z", "inspector": "recheck_team_2"},
+    {"reel_id": "PM03-A-20261208-02", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 1, "inspection_result": "BREAK_CONFIRMED", "inspected_at": "2026-12-08T16:12:00Z", "inspector": "recheck_team_2"},
+    {"reel_id": "PM03-A-20261208-03", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 1, "inspection_result": "断纸确认", "inspected_at": "2026-12-08T16:20:00Z", "inspector": "recheck_team_1"},
+    {"reel_id": "PM03-A-20261208-04", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "label": 0, "inspection_result": "NO_BREAK", "inspected_at": "2026-12-08T16:24:00Z", "inspector": "recheck_team_1"},
+    {"reel_id": "PM03-A-20261208-05", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "label": 0, "inspection_result": "NORMAL", "inspected_at": "2026-12-08T16:28:00Z", "inspector": "recheck_team_3"},
+    {"reel_id": "PM03-A-20261208-06", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "label": 0, "inspection_result": "无断纸", "inspected_at": "2026-12-08T16:31:00Z", "inspector": "recheck_team_3"},
+    {"reel_id": "PM03-A-20261208-07", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "label": 0, "inspection_result": "OK", "inspected_at": "2026-12-08T16:35:00Z", "inspector": "recheck_team_2"},
+    {"reel_id": "PM03-A-20261208-08", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 0, "inspection_result": "NO_BREAK", "inspected_at": "2026-12-08T16:38:00Z", "inspector": "recheck_team_1"},
+    {"reel_id": "PM03-A-20261208-09", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 0, "inspection_result": "NORMAL", "inspected_at": "2026-12-08T16:42:00Z", "inspector": "recheck_team_3"}
+  ],
+  "late_inspections": [
+    {"reel_id": "PM03-A-20261208-10", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 1, "inspection_result": "BREAK_CONFIRMED", "inspected_at": "2026-12-08T17:05:00Z", "inspector": "recheck_team_2", "late_reason": "断纸卷需复抽取样，回检晚到"},
+    {"reel_id": "PM03-A-20261208-11", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "label": 1, "inspection_result": "断纸确认", "inspected_at": "2026-12-08T17:22:00Z", "inspector": "recheck_team_1", "late_reason": "实验室复核"},
+    {"reel_id": "PM03-A-20261208-12", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 1, "inspection_result": "BREAK", "inspected_at": "2026-12-08T17:48:00Z", "inspector": "recheck_team_2", "late_reason": "卷边破损拍照归档"},
+    {"reel_id": "PM03-A-20261208-13", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "OFFSET_FINE_80", "label": 0, "inspection_result": "NO_BREAK", "inspected_at": "2026-12-08T18:05:00Z", "inspector": "recheck_team_3"},
+    {"reel_id": "PM03-A-20261208-14", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 0, "inspection_result": "NO_BREAK", "inspected_at": "2026-12-08T18:18:00Z", "inspector": "recheck_team_1"},
+    {"reel_id": "PM03-A-20261208-15", "shift_id": "SHIFT_A", "machine_id": "PM-03", "grade": "KRAFT_LINER_140", "label": 0, "inspection_result": "NORMAL", "inspected_at": "2026-12-08T18:25:00Z", "inspector": "recheck_team_3", "note": "该卷预测记录缺失（预警链路漏采），用于验证孤立回检单列"}
+  ]
+}
