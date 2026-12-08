@@ -1,0 +1,23 @@
+services:
+  paper-pulp-feats:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paper_pulp_feats_7119
+    ports:
+      - "19619:8000"
+    environment:
+      PAPER_PULP_HOST: "0.0.0.0"
+      PAPER_PULP_PORT: "8000"
+      PAPER_PULP_DB_PATH: "/app/data/paper_pulp_vault.sqlite3"
+      PAPER_PULP_CONTRACT_PATH: "/app/configs/pulp_feature_contract.json"
+      PAPER_PULP_BASELINE_PATH: "/app/configs/wire_baseline_seed.json"
+      PAPER_PULP_AUDIT_EXPORT_DIR: "/app/exports"
+    volumes:
+      - pulp_vault_data:/app/data
+      - pulp_audit_exports:/app/exports
+    restart: unless-stopped
+
+volumes:
+  pulp_vault_data:
+  pulp_audit_exports:

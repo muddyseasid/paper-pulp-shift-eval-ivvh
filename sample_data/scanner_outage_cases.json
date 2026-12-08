@@ -1,0 +1,94 @@
+{
+  "crew_baselines": [
+    {
+      "baseline_id": "BL-PM03-SHIFTA-KRAFT140",
+      "machine_id": "PM-03",
+      "shift_id": "SHIFT_A",
+      "grade": "KRAFT_LINER_140",
+      "grammage_gsm": 140.4,
+      "moisture_pct": 7.25,
+      "sample_count": 48
+    },
+    {
+      "baseline_id": "BL-PM05-SHIFTC-NEWS48",
+      "machine_id": "PM-05",
+      "shift_id": "SHIFT_C",
+      "grade": "NEWSPRINT_48",
+      "grammage_gsm": 48.6,
+      "moisture_pct": 6.95,
+      "sample_count": 52
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "OUTAGE_RECENT_SCAN_AVAILABLE",
+      "request": {
+        "reel_id": "REEL-20261118-041",
+        "machine_id": "PM-03",
+        "shift_id": "SHIFT_A",
+        "grade": "KRAFT_LINER_140",
+        "wire_speed_m_min": 890.0,
+        "decision_ts": "2026-11-18T08:30:00Z"
+      },
+      "recent_scans": [
+        {
+          "scan_id": "SCAN-PM03-STALE",
+          "machine_id": "PM-03",
+          "scan_ts": "2026-11-18T08:20:00Z",
+          "scanner_grammage_gsm": 138.0,
+          "scanner_moisture_pct": 7.6,
+          "quality_ok": true
+        },
+        {
+          "scan_id": "SCAN-PM03-FRESH",
+          "machine_id": "PM-03",
+          "scan_ts": "2026-11-18T08:28:30Z",
+          "scanner_grammage_gsm": 140.9,
+          "scanner_moisture_pct": 7.2,
+          "quality_ok": true
+        }
+      ]
+    },
+    {
+      "case_id": "OUTAGE_FALLBACK_TO_CREW_BASELINE",
+      "request": {
+        "reel_id": "REEL-20261118-042",
+        "machine_id": "PM-03",
+        "shift_id": "SHIFT_A",
+        "grade": "KRAFT_LINER_140",
+        "wire_speed_m_min": 910.0,
+        "decision_ts": "2026-11-18T08:30:00Z"
+      },
+      "recent_scans": [
+        {
+          "scan_id": "SCAN-PM03-CALIBRATING",
+          "machine_id": "PM-03",
+          "scan_ts": "2026-11-18T08:29:15Z",
+          "scanner_grammage_gsm": 141.0,
+          "scanner_moisture_pct": 7.1,
+          "quality_ok": false
+        },
+        {
+          "scan_id": "SCAN-PM03-EXPIRED",
+          "machine_id": "PM-03",
+          "scan_ts": "2026-11-18T08:22:00Z",
+          "scanner_grammage_gsm": 139.2,
+          "scanner_moisture_pct": 7.4,
+          "quality_ok": true
+        }
+      ]
+    },
+    {
+      "case_id": "OUTAGE_SPEED_TIER_SAFE_DEFAULT",
+      "request": {
+        "reel_id": "REEL-20261118-049",
+        "machine_id": "PM-07",
+        "shift_id": "SHIFT_B",
+        "grade": "SPECIALTY_65",
+        "wire_speed_m_min": 1180.0,
+        "decision_ts": "2026-11-18T08:30:00Z"
+      },
+      "recent_scans": []
+    }
+  ]
+}

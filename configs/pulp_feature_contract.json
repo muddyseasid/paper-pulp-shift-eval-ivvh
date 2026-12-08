@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "schema_generation": "v2_dewatering_operator",
+  "max_scan_age_sec": 180,
+  "psi_alert_threshold": 0.25,
+  "welford_eps": 1e-8,
+  "default_target_grammage_gsm": 140.0,
+  "default_target_moisture_pct": 7.2,
+  "grammage_bins": [
+    {"bucket": "LIGHT_48_70", "min_gsm": 0.0, "max_gsm": 75.0, "nominal_gsm": 60.0, "target_dryness_pct": 39.0},
+    {"bucket": "MID_75_120", "min_gsm": 75.0, "max_gsm": 125.0, "nominal_gsm": 100.0, "target_dryness_pct": 42.0},
+    {"bucket": "HEAVY_125_200", "min_gsm": 125.0, "max_gsm": 300.0, "nominal_gsm": 150.0, "target_dryness_pct": 44.5}
+  ],
+  "dag_nodes": [
+    {
+      "name": "vacuum_drainage_factor",
+      "depends_on": [],
+      "operator": "vacuum_drainage",
+      "params": {"min_consistency": 0.05}
+    },
+    {
+      "name": "nip_impulse_index",
+      "depends_on": [],
+      "operator": "nip_impulse",
+      "params": {"min_speed_mps": 0.5}
+    },
+    {
+      "name": "grammage_moisture_residual",
+      "depends_on": ["vacuum_drainage_factor"],
+      "operator": "moisture_residual",
+      "params": {"target_moisture_pct": 7.2, "drainage_gain": 0.04}
+    },
+    {
+      "name": "dewatering_stability_score",
+      "depends_on": ["vacuum_drainage_factor", "nip_impulse_index", "grammage_moisture_residual"],
+      "operator": "weighted_stability",
+      "params": {"w_drain": 0.45, "w_nip": 0.35, "w_residual_penalty": 0.20}
+    }
+  ],
+  "speed_tier_defaults": [
+    {"tier_id": "LOW_SPEED", "min_speed_m_min": 0.0, "max_speed_m_min": 700.0, "grammage_gsm": 142.0, "moisture_pct": 7.4},
+    {"tier_id": "MID_SPEED", "min_speed_m_min": 700.0, "max_speed_m_min": 1050.0, "grammage_gsm": 115.0, "moisture_pct": 7.1},
+    {"tier_id": "HIGH_SPEED", "min_speed_m_min": 1050.0, "max_speed_m_min": 3000.0, "grammage_gsm": 68.0, "moisture_pct": 6.8}
+  ]
+}

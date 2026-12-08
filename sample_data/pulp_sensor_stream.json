@@ -1,0 +1,91 @@
+{
+  "decision_ts": "2026-11-18T08:30:00Z",
+  "events": [
+    {
+      "reel_id": "REEL-20261118-041",
+      "machine_id": "PM-03",
+      "grade": "KRAFT_LINER_140",
+      "shift_id": "SHIFT_A",
+      "event_ts": "2026-11-18T08:25:00Z",
+      "headbox_consistency_pct": 0.84,
+      "vacuum_box_kpa": -29.4,
+      "nip_line_pressure_kn_m": 68.5,
+      "sheet_dryness_pct": 43.2,
+      "wire_speed_m_min": 890.0,
+      "scanner_grammage_gsm": 140.6,
+      "scanner_moisture_pct": 7.22,
+      "scanner_ok": true
+    },
+    {
+      "reel_id": "REEL-20261118-041",
+      "machine_id": "PM-03",
+      "grade": "KRAFT_LINER_140",
+      "shift_id": "SHIFT_A",
+      "event_ts": "2026-11-18T16:27:00+08:00",
+      "headbox_consistency_pct": 0.85,
+      "vacuum_box_kpa": -30.1,
+      "nip_line_pressure_kn_m": 69.0,
+      "sheet_dryness_pct": 43.5,
+      "wire_speed_m_min": 892.0,
+      "scanner_grammage_gsm": 141.1,
+      "scanner_moisture_pct": 7.18,
+      "scanner_ok": true,
+      "future_break_within_15m": 1,
+      "lab_reel_burst_kpa": 412.0,
+      "label_ts": "2026-11-18T08:42:00Z"
+    },
+    {
+      "reel_id": "REEL-20261118-041",
+      "machine_id": "PM-03",
+      "grade": "KRAFT_LINER_140",
+      "shift_id": "SHIFT_A",
+      "event_ts": "2026-11-18T08:29:00Z",
+      "headbox_consistency_pct": 0.83,
+      "vacuum_box_kpa": -29.8,
+      "nip_line_pressure_kn_m": 68.8,
+      "sheet_dryness_pct": 43.1,
+      "wire_speed_m_min": 891.0,
+      "scanner_ok": false
+    },
+    {
+      "reel_id": "REEL-20261118-042",
+      "machine_id": "PM-03",
+      "grade": "KRAFT_LINER_140",
+      "shift_id": "SHIFT_A",
+      "event_ts": "2026-11-18T08:26:00Z",
+      "headbox_consistency_pct": 0.88,
+      "vacuum_box_kpa": -27.2,
+      "nip_line_pressure_kn_m": 64.0,
+      "sheet_dryness_pct": 41.0,
+      "wire_speed_m_min": 910.0,
+      "scanner_grammage_gsm": 139.5,
+      "scanner_moisture_pct": 7.45,
+      "scanner_ok": true
+    },
+    {
+      "reel_id": "REEL-20261118-042",
+      "machine_id": "PM-03",
+      "grade": "KRAFT_LINER_140",
+      "shift_id": "SHIFT_A",
+      "event_ts": "2026-11-18T08:33:00Z",
+      "headbox_consistency_pct": 0.94,
+      "vacuum_box_kpa": -22.5,
+      "nip_line_pressure_kn_m": 58.0,
+      "sheet_dryness_pct": 38.4,
+      "wire_speed_m_min": 925.0,
+      "sheet_break_label": 1
+    },
+    {
+      "reel_id": "REEL-20261118-043",
+      "machine_id": "PM-05",
+      "grade": "OFFSET_FINE_80",
+      "shift_id": "SHIFT_A",
+      "event_ts": "2026-11-18T08:28:00Z",
+      "headbox_consistency_pct": -0.5,
+      "vacuum_box_kpa": -24.0,
+      "nip_line_pressure_kn_m": 55.0,
+      "sheet_dryness_pct": 44.0,
+      "wire_speed_m_min": 1080.0
+    }
+  ]
+}

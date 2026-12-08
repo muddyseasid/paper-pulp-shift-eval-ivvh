@@ -1,0 +1,44 @@
+{
+  "baselines": [
+    {
+      "baseline_id": "BL-PM03-SHIFTA-KRAFT140",
+      "machine_id": "PM-03",
+      "shift_id": "SHIFT_A",
+      "grade": "KRAFT_LINER_140",
+      "grammage_gsm": 140.4,
+      "moisture_pct": 7.25,
+      "sample_count": 48,
+      "updated_ts": "2026-11-18T08:00:00Z"
+    },
+    {
+      "baseline_id": "BL-PM03-SHIFTB-CORR110",
+      "machine_id": "PM-03",
+      "shift_id": "SHIFT_B",
+      "grade": "CORRUGATED_MEDIUM_110",
+      "grammage_gsm": 110.8,
+      "moisture_pct": 7.55,
+      "sample_count": 36,
+      "updated_ts": "2026-11-18T07:45:00Z"
+    },
+    {
+      "baseline_id": "BL-PM05-SHIFTA-OFFSET80",
+      "machine_id": "PM-05",
+      "shift_id": "SHIFT_A",
+      "grade": "OFFSET_FINE_80",
+      "grammage_gsm": 80.2,
+      "moisture_pct": 6.45,
+      "sample_count": 64,
+      "updated_ts": "2026-11-18T08:10:00Z"
+    },
+    {
+      "baseline_id": "BL-PM05-SHIFTC-NEWS48",
+      "machine_id": "PM-05",
+      "shift_id": "SHIFT_C",
+      "grade": "NEWSPRINT_48",
+      "grammage_gsm": 48.6,
+      "moisture_pct": 6.95,
+      "sample_count": 52,
+      "updated_ts": "2026-11-18T07:30:00Z"
+    }
+  ]
+}
